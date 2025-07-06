@@ -48,9 +48,17 @@ var (
 )
 
 func ResetNMEAData(nd *parser.NMEAData) {
+	nd.Timestamp = nil
 	nd.Sats = []parser.SatData{}
 	nd.SatMetrics = []parser.SatMetric{}
-	nd.SatCounts = make(map[parser.SatConstellation]int64)
+	if nd.SatCounts == nil {
+		nd.SatCounts = make(map[parser.SatConstellation]int64)
+	} else {
+		for k := range nd.SatCounts {
+			// If we delete the keys then we leak old data into Prometheus, so we just zero it out.
+			nd.SatCounts[k] = 0
+		}
+	}
 	nd.Locked = false
 	nd.TotalSatellites = 0
 	nd.PDOP = 0
