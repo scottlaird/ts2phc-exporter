@@ -10,10 +10,16 @@ I'm using it with 4 different systems, with 1x ublox M8T, 2x F9T, and
 
 ## Installing
 
-You'll need Go 1.23 installed.  You can compile `ts2phc-exporter` by
+Every [release](https://github.com/scottlaird/ts2phc-exporter/releases)
+has `.deb` packages for `amd64` and `arm64` (64-bit Raspberry Pi OS).
+The package installs and starts a service.  Its options go in
+`/etc/default/ts2phc-exporter`.
+
+To build it yourself, you'll need Go 1.23 installed.  You can compile `ts2phc-exporter` by
 cloning this repository and running `go build` to produce a
-`ts2phc-exporter` binary.  Then copy that to `/usr/local/bin`.
-There's a systemd unit file included.
+`ts2phc-exporter` binary.  Then copy that to `/usr/bin`.
+There's a systemd unit file in `packaging/`, which expects the binary in
+`/usr/bin`.  `make deb` builds the packages.
 
 To get useful GPS statistics, you'll want to add `-l 7` to `ts2phc`'s
 command line, so that it logs NMEA sentences to its logs.  Without
@@ -91,7 +97,8 @@ ts2phc_vdop 1.05
 
 ## Usage
 
-There's a systemd unit file included.  Run `go build`, then copy
+There's a systemd unit file in `packaging/`, which expects the binary in
+`/usr/bin`.  `make deb` builds the packages.  Run `go build`, then copy
 `ts2phc-exporter` to `/usr/local/bin`.  Copy `ts2phc-exporter.service`
 into `/etc/systemd/system/`, then run `systemctl start
 ts2phc-exporter`.

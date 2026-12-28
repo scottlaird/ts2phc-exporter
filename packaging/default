@@ -1,0 +1,9 @@
+# Settings for ts2phc-exporter. After a change:
+#   sudo systemctl restart ts2phc-exporter
+#
+# With no options, it serves Prometheus metrics on port 8089. For the rest, run
+# ts2phc-exporter --help.
+#
+# To also send every satellite observation somewhere:
+#ARGS="--antenna=roof --post_url=http://vector.example.com:8688/"
+ARGS=""

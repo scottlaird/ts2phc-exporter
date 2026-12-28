@@ -31,5 +31,6 @@ go.work.sum
 # .idea/
 # .vscode/
 *~
-ts2phc-exporter
-ts2phc-exporter.rpi
+/ts2phc-exporter
+/ts2phc-exporter.rpi
+/dist/
