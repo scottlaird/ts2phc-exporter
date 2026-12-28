@@ -1,0 +1,15 @@
+[Unit]
+Description=ts2phc Exporter
+Documentation=https://github.com/scottlaird/ts2phc-exporter
+After=network.target
+
+[Service]
+# root, so that journalctl can read ts2phc's logs.
+User=root
+EnvironmentFile=-/etc/default/ts2phc-exporter
+ExecStart=/usr/bin/ts2phc-exporter $ARGS
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
