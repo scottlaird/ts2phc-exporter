@@ -21,6 +21,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 
 	"github.com/scottlaird/ts2phc-exporter/parser"
+	"github.com/scottlaird/ts2phc-exporter/post"
 )
 
 var (
@@ -31,9 +32,12 @@ var (
 	receiver       = flag.String("receiver", "", "System or GPS receiver label for database logging, uses hostname by default")
 	antenna        = flag.String("antenna", "", "Antenna label for database logging.")
 	dbtable        = flag.String("dbtable", "", "Database table for logging.  If blank, then no db logging.")
+	postURL        = flag.String("post_url", "", "URL to POST satellite observations to, as newline-delimited JSON.  Doesn't need a database.")
 
 	nemaRE   = regexp.MustCompile(".*nmea sentence: (.*)")
 	offsetRE = regexp.MustCompile(".*(/dev/ptp[0-9]+) offset +([-0-9]+) .* freq +([-+0-9]+)")
+
+	poster *post.Poster // nil without --post_url
 
 	satCounts        *prometheus.GaugeVec
 	satLocked        prometheus.Gauge
@@ -99,6 +103,24 @@ func PublishNMEAData(ctx context.Context, db *sql.DB, nd *parser.NMEAData) error
 	freqCount.Inc()
 	freqSum.Add(float64(nd.Freq))
 	freqSumSquared.Add(float64(nd.Freq * nd.Freq))
+
+	if poster != nil && nd.Timestamp != nil {
+		for _, sat := range nd.SatMetrics {
+			poster.Add(post.Observation{
+				Timestamp:     *nd.Timestamp,
+				Constellation: sat.Constellation,
+				Name:          sat.ConName,
+				Band:          sat.ConBand,
+				Frequency:     sat.ConFrequency,
+				SatelliteID:   sat.SatID,
+				Antenna:       *antenna,
+				Receiver:      *receiver,
+				Azimuth:       sat.Azimuth,
+				Elevation:     sat.Elevation,
+				SNR:           sat.SNR,
+			})
+		}
+	}
 
 	if db != nil {
 		query := "INSERT INTO " + *dbtable +
@@ -242,6 +264,11 @@ func main() {
 		if err != nil {
 			slog.Error("Unable to open database", "error", err)
 		}
+	}
+
+	if *postURL != "" {
+		poster = post.New(*postURL)
+		go poster.Run(context.Background())
 	}
 
 	go ReadLogs(context.Background(), db)
