@@ -122,6 +122,19 @@ You can log a record of each satellite observation to a database by:
 DB_DRIVER=clickhouse DSN="clickhouse://default@localhost:9000/default" ts2phc-exporter --dbtable gps.satobservations
 ```
 
+Or send the observations over HTTP instead, for example to
+[Vector](https://vector.dev)'s `http_server` source.  Then this needs no
+database access:
+
+```
+ts2phc-exporter --post_url=http://vector.example.com:8688/
+```
+
+Every 10 seconds, this POSTs newline-delimited JSON with the same names
+as the database columns.  If the server is away, it keeps up to 300,000
+observations in memory and retries, which covers several hours for one
+receiver.
+
 For users who log multiple systems to the same DB, you can use the
 `--receiver` flag to change the receiver name logged (defaults to
 `hostname`) and `--antenna` to add an antenna name.  In my
